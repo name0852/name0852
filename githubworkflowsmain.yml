@@ -1,0 +1,25 @@
+name: Daily Weather Bot
+on:
+  schedule:
+    - cron: '0 21 * * *' # UTC 21시는 한국 시간 오전 6시입니다.
+  workflow_dispatch: # 직접 실행 버튼을 만들어줍니다.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run collector
+        run: python collector.py
+      - name: Commit and Push
+        run: |
+          git config --global user.name "WeatherBot"
+          git config --global user.email "bot@github.com"
+          git add weather_history.json
+          git commit -m "Update weather data" || exit 0
+          git push
